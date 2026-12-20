@@ -3,155 +3,256 @@
   "info": {
     "version": "3.0.0",
     "title": "Rig Veda API",
-    "description": "Metadata API for the Rig Veda. Makes available relationships among mandals, suktas, poets, gods, and meters.",
-    "contact": {
-      "email": "ab.techwriter@gmail.com"
-    },
-    "license": {
-      "name": "CC BY-NC 4.0",
-      "url": "https://creativecommons.org/licenses/by-nc/4.0/"
-    }
+    "description": "Metadata API for the Rig Veda.<br/>Makes available relationships among mandals, suktas, poets, gods, and meters. The API is open; it does not require authentication.<br/>Only GET calls are supported. Calls are limited to 30 requests in a minute, and 500 requests in a day. Exceeding either limit returns a 429 status code.",
+    "contact": { "email": "ab.techwriter@gmail.com" },
+    "license": { "name": "CC BY-NC 4.0", "url": "https://creativecommons.org/licenses/by-nc/4.0/" }
   },
-  "externalDocs": {
-    "description": "Indica APIs home",
-    "url": "https://aninditabasu.github.io/indica/"
-  },
-  "servers": [
-    {
-      "url": "https://indica-1hwj.onrender.com/rv/v3",
-      "description": "Rig Veda API"
-    }
+  "externalDocs": { "description": "Indica APIs home", "url": "https://indica.documentationai.com/index" },
+  "servers": [ { "url": "https://indica-1hwj.onrender.com/rv/v3", "description": "Rig Veda API" } ],
+  "tags": [
+    { "name": "Mandals", "description": "Hymn, meter, god, and poet counts within a single mandal." },
+    { "name": "Gods", "description": "Mandals, meters, and poets associated with a god." },
+    { "name": "Poets", "description": "Mandals, meters, and gods associated with a poet." },
+    { "name": "Meters", "description": "Poetic meters used across the corpus." },
+    { "name": "Categories", "description": "Counts grouped by god and poet categories." },
+    { "name": "Hymns", "description": "Hymns matched by filters, pairs, monologues, and conversations." },
+    { "name": "Lookups", "description": "Lists of every valid name and category, for use as parameter values." }
   ],
   "paths": {
     "/mandal/{n}": {
       "get": {
+        "tags": ["Mandals"],
+        "operationId": "getMandalHymnCount",
         "summary": "Get the hymn count in a mandal",
-        "parameters": [
-          { "$ref": "#/components/parameters/MandalParam" }
-        ],
+        "description": "Returns the number of hymns (suktas) in the specified mandal.",
+        "parameters": [ { "$ref": "#/components/parameters/MandalParam" } ],
         "responses": {
           "200": {
-            "description": "Hymn count in the mandal"
-          },
-          "400": {
-            "description": "Only 10 mandals in Rig Veda"
-          }
-        }
-      }
-    },
-
-    "/mandal/{n}/meters": {
-      "get": {
-        "summary": "Get the meter counts in a mandal",
-        "parameters": [
-          { "$ref": "#/components/parameters/MandalParam" }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/MeterCounts"
-          }
-        }
-      }
-    },
-
-    "/mandal/{n}/sungfor": {
-      "get": {
-        "summary": "Get the counts of the various gods in a mandal",
-        "parameters": [
-          { "$ref": "#/components/parameters/MandalParam" }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/GodCounts"
-          }
-        }
-      }
-    },
-
-    "/mandal/{n}/sungby": {
-      "get": {
-        "summary": "Get the counts of the various poets in a mandal",
-        "parameters": [
-          { "$ref": "#/components/parameters/MandalParam" }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/PoetCounts"
-          }
-        }
-      }
-    },
-
-    "/sungfor/{god}/mandals": {
-      "get": {
-        "summary": "Get all mandals in which a god is sung to",
-        "parameters": [
-          { "$ref": "#/components/parameters/GodParam" },
-          { "$ref": "#/components/parameters/ExpandParam" },
-          { "$ref": "#/components/parameters/PageParam" },
-          { "$ref": "#/components/parameters/LimitParam" }
-        ],
-        "responses": {
-          "200": {
-            "description": "Mandal counts or expanded hymn list"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
-        }
-      }
-    },
-
-    "/sungfor/{god}/meters": {
-      "get": {
-        "summary": "Get all meters used for singing to a god",
-        "parameters": [
-          { "$ref": "#/components/parameters/GodParam" },
-          { "$ref": "#/components/parameters/ExpandParam" },
-          { "$ref": "#/components/parameters/PageParam" },
-          { "$ref": "#/components/parameters/LimitParam" }
-        ],
-        "responses": {
-          "200": {
-            "description": "Meter counts or expanded meter list"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
-        }
-      }
-    },
-
-    "/sungfor/{god}/sungby": {
-      "get": {
-        "summary": "Get all poets that sang to a specific god",
-        "parameters": [
-          { "$ref": "#/components/parameters/GodParam" },
-          { "$ref": "#/components/parameters/ExpandParam" },
-          { "$ref": "#/components/parameters/PageParam" },
-          { "$ref": "#/components/parameters/LimitParam" }
-        ],
-        "responses": {
-          "200": {
-            "description": "Poet counts or expanded poet-meter distribution",
+            "description": "Hymn count in the mandal",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SungforSungbyExpanded"
+                  "type": "object",
+                  "properties": { "hymns": { "type": "integer" }, "mandal": { "type": "integer" } }
+                },
+                "example": { "hymns": 58, "mandal": 4 }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/InvalidMandal" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
+    "/mandal/{n}/meters": {
+      "get": {
+        "tags": ["Mandals"],
+        "operationId": "getMandalMeterCounts",
+        "summary": "Get the meter counts in a mandal",
+        "description": "Returns the number of hymns (suktas) that are composed in the several meters in the specified mandal.",
+        "parameters": [ { "$ref": "#/components/parameters/MandalParam" } ],
+        "responses": {
+          "200": {
+            "description": "Counts of poetic meters in the mandal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mandal": { "type": "integer" },
+                    "meters": { "type": "object", "additionalProperties": { "type": "integer" } }
+                  }
+                },
+                "example": { "mandal": 4, "meters": { "Anushtup": 15, "Ashti": 1 } }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
+    "/mandal/{n}/sungfor": {
+      "get": {
+        "tags": ["Mandals"],
+        "operationId": "getMandalGodCounts",
+        "summary": "Get the counts of the various gods in a mandal",
+        "description": "Returns the number of hymns (suktas) addressed to every distinct god in the specified mandal. A god is whoever the hymn is addressed to, and can be human, divine, or demon, or an object.",
+        "parameters": [ { "$ref": "#/components/parameters/MandalParam" } ],
+        "responses": {
+          "200": {
+            "description": "Counts of gods addressed in the mandal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mandal": { "type": "integer" },
+                    "sungfor": { "type": "object", "additionalProperties": { "type": "integer" } }
+                  }
+                },
+                "example": { "mandal": 4, "sungfor": { "Aditya": 1, "Agni": 22 } }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
+    "/mandal/{n}/sungby": {
+      "get": {
+        "tags": ["Mandals"],
+        "operationId": "getMandalPoetCounts",
+        "summary": "Get the counts of the various poets in a mandal",
+        "description": "Returns the number of hymns (suktas) that are composed by the several poets in the specified mandal. A poet is whoever the hymn is being sung by, and can be human, divine, or demon.",
+        "parameters": [ { "$ref": "#/components/parameters/MandalParam" } ],
+        "responses": {
+          "200": {
+            "description": "Counts of poets who composed hymns in the mandal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mandal": { "type": "integer" },
+                    "sungby": { "type": "object", "additionalProperties": { "type": "integer" } }
+                  }
+                },
+                "example": {
+                  "mandal": 4,
+                  "sungby": {
+                    "Aditi": 1,
+                    "Ajamil Sauhotra": 2,
+                    "Indra": 1,
+                    "Purumil Sauhotra": 2,
+                    "Trasadasyu Paurukutsya": 3,
+                    "Vamadev Gautam": 107
+                  }
                 }
               }
             }
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
+    "/sungfor/{god}/mandals": {
+      "get": {
+        "tags": ["Gods"],
+        "operationId": "getGodMandals",
+        "summary": "Get all mandals in which a god is sung to",
+        "description": "Returns the number of hymns (suktas) that are composed for the specified god across all mandals. A god is whoever the hymn is addressed to, and can be human, divine, or demon, or an object. With expand=true, returns the individual mandal and sukta references instead of counts, paginated.",
+        "parameters": [
+          { "$ref": "#/components/parameters/GodParam" },
+          { "$ref": "#/components/parameters/ExpandParam" },
+          { "$ref": "#/components/parameters/PageParam" },
+          { "$ref": "#/components/parameters/LimitParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mandal counts, or the expanded list of individual hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/GodMandalCounts" },
+                    { "$ref": "#/components/schemas/ExpandedHymnList" }
+                  ]
+                },
+                "examples": {
+                  "Default mode": { "value": { "mandals": { "1": 68, "10": 55, "2": 13, "3": 31, "4": 16, "5": 39, "6": 24, "7": 29, "8": 26, "9": 3 }, "sungfor": "agni" } },
+                  "Expanded mode": { "value": { "page": 1, "pages": 12, "results": [ { "mandal": 1, "sukta": 1 }, { "mandal": 1, "sukta": 12 }, { "mandal": 1, "sukta": 70 } ], "sungfor": "agni", "total": 304 } }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
+    "/sungfor/{god}/meters": {
+      "get": {
+        "tags": ["Gods"],
+        "operationId": "getGodMeters",
+        "summary": "Get all meters used for singing to a god",
+        "description": "Returns the number of hymns (suktas) in the several meters for the specified god across all mandals. A god is whoever the hymn is addressed to, and can be human, divine, or demon, or an object. With expand=true, returns the individual hymns instead of counts, paginated.",
+        "parameters": [
+          { "$ref": "#/components/parameters/GodParam" },
+          { "$ref": "#/components/parameters/ExpandParam" },
+          { "$ref": "#/components/parameters/PageParam" },
+          { "$ref": "#/components/parameters/LimitParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Meter counts, or the expanded list of individual hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/GodMeterCounts" },
+                    { "$ref": "#/components/schemas/ExpandedMeterList" }
+                  ]
+                },
+                "examples": {
+                  "Default mode": { "value": { "meters": { "Anushtup": 48, "Ashti": 1, "Atidhriti": 1 }, "sungfor": "agni" } },
+                  "Expanded mode": { "value": { "page": 1, "pages": 12, "results": [ { "mandal": 1, "meter": "Trishtup", "sukta": 79 }, { "mandal": 1, "meter": "Ushnik", "sukta": 79 } ], "sungfor": "agni", "total": 304 } }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
+    "/sungfor/{god}/sungby": {
+      "get": {
+        "tags": ["Gods"],
+        "operationId": "getGodPoets",
+        "summary": "Get all poets that sang to a specific god",
+        "description": "Returns the number of hymns (suktas) that poets, across all mandals, composed for the specified god. A god is whoever the hymn is addressed to, and can be human, divine, or demon, or an object. A poet is whoever the hymn is being sung by, and can be human, divine, or demon. With expand=true, returns each poet with their metrical distribution.",
+        "parameters": [
+          { "$ref": "#/components/parameters/GodParam" },
+          { "$ref": "#/components/parameters/ExpandParam" },
+          { "$ref": "#/components/parameters/PageParam" },
+          { "$ref": "#/components/parameters/LimitParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Poet counts, or the expanded poet-and-meter distribution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/GodPoetCounts" },
+                    { "$ref": "#/components/schemas/SungforSungbyExpanded" }
+                  ]
+                },
+                "examples": {
+                  "Default mode": { "value": { "sungby": { "Agastya Maitravaruni": 3, "Agni": 7, "Arun Vaitahavya": 2 }, "sungfor": "agni" } },
+                  "Expanded mode": { "value": { "page": 1, "pages": 12, "results": [ { "meters": { "Jagati": 1, "Trishtup": 1 }, "poet": "Chitramaha Vasishth" } ], "sungfor": "agni", "total": 304 } }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
+        }
+      }
+    },
     "/sungby/{poet}/mandals": {
       "get": {
+        "tags": ["Poets"],
+        "operationId": "getPoetMandals",
         "summary": "Get all mandals that the hymns of a poet are included in",
+        "description": "Returns the number of hymns (suktas) that the specified poet composed, across all mandals. A poet is whoever the hymn is being sung by, and can be human, divine, or demon. With expand=true, returns the individual mandal and sukta references instead of counts, paginated.",
         "parameters": [
           { "$ref": "#/components/parameters/PoetParam" },
           { "$ref": "#/components/parameters/ExpandParam" },
@@ -160,18 +261,34 @@
         ],
         "responses": {
           "200": {
-            "description": "Mandal counts or expanded hymn list"
+            "description": "Mandal counts, or the expanded list of individual hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/PoetMandalCounts" },
+                    { "$ref": "#/components/schemas/ExpandedPoetHymnList" }
+                  ]
+                },
+                "examples": {
+                  "Default mode": { "value": { "mandals": { "1": 12, "8": 5, "9": 3 }, "sungby": "Medhatithi Kanv" } },
+                  "Expanded mode": { "value": { "page": 1, "pages": 1, "results": [ { "mandal": 1, "sukta": 20 }, { "mandal": 1, "sukta": 21 } ], "sungby": "Medhatithi Kanv", "total": 2 } }
+                }
+              }
+            }
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/sungby/{poet}/meters": {
       "get": {
+        "tags": ["Poets"],
+        "operationId": "getPoetMeters",
         "summary": "Get all meters used by a specific poet",
+        "description": "Returns the number of hymns (suktas) in the several meters that the specified poet composed verses in, across all mandals. A poet is whoever the hymn is being sung by, and can be human, divine, or demon. With expand=true, returns the individual hymns with the god each was sung for.",
         "parameters": [
           { "$ref": "#/components/parameters/PoetParam" },
           { "$ref": "#/components/parameters/ExpandParam" },
@@ -180,18 +297,34 @@
         ],
         "responses": {
           "200": {
-            "description": "Meter counts or expanded meter list"
+            "description": "Meter counts, or the expanded list of individual hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/PoetMeterCounts" },
+                    { "$ref": "#/components/schemas/ExpandedPoetMeterList" }
+                  ]
+                },
+                "examples": {
+                  "Default mode": { "value": { "meters": { "Anushtup": 16, "Jagati": 19 }, "sungby": "Dirghatamas Auchathya" } },
+                  "Expanded mode": { "value": { "page": 1, "pages": 1, "results": [ { "mandal": 1, "meter": "Anushtup", "sukta": 142, "sungfor": "Ila" } ], "sungby": "Dirghatamas Auchathya", "total": 1 } }
+                }
+              }
+            }
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/sungby/{poet}/sungfor": {
       "get": {
+        "tags": ["Poets"],
+        "operationId": "getPoetGods",
         "summary": "Get all gods that a poet sang to",
+        "description": "Returns the number of hymns (suktas) that the specified poet composed for all gods across all mandals. A god is whoever the hymn is addressed to, and can be human, divine, or demon, or an object. A poet is whoever the hymn is being sung by, and can be human, divine, or demon. With expand=true, returns the individual hymns with their meter and god.",
         "parameters": [
           { "$ref": "#/components/parameters/PoetParam" },
           { "$ref": "#/components/parameters/ExpandParam" },
@@ -200,29 +333,58 @@
         ],
         "responses": {
           "200": {
-            "description": "God counts or expanded list"
+            "description": "God counts, or the expanded list of individual hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/PoetGodCounts" },
+                    { "$ref": "#/components/schemas/ExpandedPoetGodList" }
+                  ]
+                },
+                "examples": {
+                  "Default mode": { "value": { "sungfor": { "Aditya": 1, "Agnayi": 1, "Agni": 9, "Apah": 3 } } },
+                  "Expanded mode": { "value": { "page": 1, "pages": 1, "results": [ { "mandal": 1, "meter": "Gayatri", "sukta": 13, "sungfor": "Usha" } ], "total": 1 } }
+                }
+              }
+            }
           },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/meters": {
       "get": {
+        "tags": ["Meters"],
+        "operationId": "getMeterCounts",
         "summary": "Get all meter counts",
+        "description": "Returns the number of hymns (suktas) that are composed in various meters.",
         "responses": {
           "200": {
-            "$ref": "#/components/responses/MeterCounts"
-          }
+            "description": "Counts of poetic meters across the corpus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "meters": { "type": "object", "additionalProperties": { "type": "integer" } } }
+                },
+                "example": { "meters": { "Abhisarini": 2, "Anushtup": 281, "Ashti": 6, "Atidhriti": 1, "Virangarupa": 8, "Virat": 64 } }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/sungforcategories": {
       "get": {
+        "tags": ["Categories"],
+        "operationId": "getGodCategoryCounts",
         "summary": "Get the counts for the categories of gods",
+        "description": "Returns the number of hymns (suktas) for each category of gods. A god is whoever the hymn is addressed to, and can be human, divine, or demon, or an object. With expand=true, returns the individual hymns.",
         "parameters": [
           { "$ref": "#/components/parameters/ExpandParam" },
           { "$ref": "#/components/parameters/PageParam" },
@@ -230,15 +392,33 @@
         ],
         "responses": {
           "200": {
-            "description": "Counts or expanded hymn list"
-          }
+            "description": "Category counts, or the expanded list of individual hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/GodCategoryCounts" },
+                    { "$ref": "#/components/schemas/ExpandedGodCategoryList" }
+                  ]
+                },
+                "examples": {
+                  "Default mode": { "value": { "sungforcategories": { "abstract": 36, "animal": 35, "demon male": 1 } } },
+                  "Expanded mode": { "value": { "page": 1, "pages": 1, "results": [ { "mandal": 1, "sukta": 6, "sungforcategory": "divine male" } ], "total": 1 } }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/sungbycategories": {
       "get": {
+        "tags": ["Categories"],
+        "operationId": "getPoetCategoryCounts",
         "summary": "Get the counts for the categories of poets",
+        "description": "Returns the number of hymns (suktas) for each category of poets. A poet is whoever the hymn is being sung by, and can be human, divine, or demon. With expand=true, returns the individual hymns.",
         "parameters": [
           { "$ref": "#/components/parameters/ExpandParam" },
           { "$ref": "#/components/parameters/PageParam" },
@@ -246,15 +426,33 @@
         ],
         "responses": {
           "200": {
-            "description": "Counts or expanded hymn list"
-          }
+            "description": "Category counts, or the expanded list of individual hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/PoetCategoryCounts" },
+                    { "$ref": "#/components/schemas/ExpandedPoetCategoryList" }
+                  ]
+                },
+                "examples": {
+                  "Default mode": { "value": { "sungbycategories": { "animal": 1, "demon male": 1 } } },
+                  "Expanded mode": { "value": { "page": 1, "pages": 1, "results": [ { "mandal": 10, "sukta": 144, "sungbycategory": "human male" }, { "mandal": 10, "sukta": 145, "sungbycategory": "divine female" } ], "total": 2 } }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/hymns": {
       "get": {
+        "tags": ["Hymns"],
+        "operationId": "getHymns",
         "summary": "Get hymns matching one or more filters",
+        "description": "Returns the count of all hymns (suktas) that match the specified query parameters. Requires at least one query parameter and can take up to four from among these: sungby, sungfor, mandal, and meter. This endpoint has no expanded mode.",
         "parameters": [
           { "$ref": "#/components/parameters/HymnSungforParam" },
           { "$ref": "#/components/parameters/HymnSungbyParam" },
@@ -263,18 +461,36 @@
         ],
         "responses": {
           "200": {
-            "description": "Matching hymns"
+            "description": "Matching hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": { "type": "integer" },
+                    "hymns": { "type": "array", "items": { "$ref": "#/components/schemas/HymnRef" } },
+                    "meter": { "type": "string" },
+                    "sungfor": { "type": "string" },
+                    "sungby": { "type": "string" },
+                    "mandal": { "type": "integer" }
+                  }
+                },
+                "example": { "count": 63, "hymns": [ { "mandal": 1, "sukta": 1 }, { "mandal": 1, "sukta": 12 }, { "mandal": 10, "sukta": 188 } ], "meter": "gayatri", "sungfor": "agni" }
+              }
+            }
           },
-          "400": {
-            "description": "At least one filter is required"
-          }
+          "400": { "$ref": "#/components/responses/MissingFilter" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/pairs/{god}/{poet}": {
       "get": {
+        "tags": ["Hymns"],
+        "operationId": "getGodPoetPair",
         "summary": "Get hymns for a god-poet pair",
+        "description": "Returns all mandal and suktas that contains hymns to the specified god by the specified poet. A god is whoever the hymn (sukta) is addressed to, and can be human, divine, or demon, or an object. A poet is whoever the hymn is being sung by, and can be human, divine, or demon.",
         "parameters": [
           { "$ref": "#/components/parameters/GodParam" },
           { "$ref": "#/components/parameters/PoetParam" },
@@ -283,368 +499,589 @@
         ],
         "responses": {
           "200": {
-            "description": "Matching hymns"
-          }
+            "description": "Matching hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "page": { "type": "integer" },
+                    "pages": { "type": "integer" },
+                    "results": { "type": "array", "items": { "$ref": "#/components/schemas/HymnWithMeter" } },
+                    "sungby": { "type": "string" },
+                    "sungfor": { "type": "string" },
+                    "total": { "type": "integer" }
+                  }
+                },
+                "example": { "page": 1, "pages": 1, "results": [ { "mandal": 3, "meter": "Jagati", "sukta": 29 }, { "mandal": 3, "meter": "Trishtup", "sukta": 57 } ], "sungby": "Vishwamitra Gathin", "sungfor": "agni", "total": 2 }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/pairs/{godcategory}/{poetcategory}": {
       "get": {
+        "tags": ["Hymns"],
+        "operationId": "getCategoryPair",
         "summary": "Get hymns for a god-category and poet-category pair",
+        "description": "Returns all mandal and suktas that contains hymns to the specified category of gods by the specified category of poets. A god is whoever the hymn (sukta) is addressed to, and can be human, divine, or demon, or an object. A poet is whoever the hymn is being sung by, and can be human, divine, or demon.",
         "parameters": [
           {
             "name": "godcategory",
             "in": "path",
             "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/SungforCategory"
-            }
+            "description": "The category of gods addressed by the hymns. Valid values come from /godcategorieslist.",
+            "schema": { "$ref": "#/components/schemas/SungforCategory" }
           },
           {
             "name": "poetcategory",
             "in": "path",
             "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/SungbyCategory"
-            }
+            "description": "The category of poets who composed the hymns. Valid values come from /poetcategorieslist.",
+            "schema": { "$ref": "#/components/schemas/SungbyCategory" }
           },
           { "$ref": "#/components/parameters/PageParam" },
           { "$ref": "#/components/parameters/LimitParam" }
         ],
         "responses": {
           "200": {
-            "description": "Matching hymns"
-          }
+            "description": "Matching hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "page": { "type": "integer" },
+                    "pages": { "type": "integer" },
+                    "results": { "type": "array", "items": { "$ref": "#/components/schemas/HymnRef" } },
+                    "sungbycategory": { "type": "string" },
+                    "sungforcategory": { "type": "string" },
+                    "total": { "type": "integer" }
+                  }
+                },
+                "example": { "page": 1, "pages": 1, "results": [ { "mandal": 3, "sukta": 33 }, { "mandal": 4, "sukta": 18 }, { "mandal": 10, "sukta": 95 } ], "sungbycategory": "divine female", "sungforcategory": "human male", "total": 3 }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/monologues": {
       "get": {
+        "tags": ["Hymns"],
+        "operationId": "getMonologues",
         "summary": "Get hymns where the poet sings to themselves",
+        "description": "Returns all hymns (suktas) where the poet is singing to their own self. A poet is whoever the hymn is being sung by, and can be human, divine, or demon.",
         "parameters": [
           { "$ref": "#/components/parameters/PageParam" },
           { "$ref": "#/components/parameters/LimitParam" }
         ],
         "responses": {
           "200": {
-            "description": "Paginated monologue hymns"
-          }
+            "description": "Paginated monologue hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "page": { "type": "integer" },
+                    "pages": { "type": "integer" },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "mandal": { "type": "integer" },
+                          "sukta": { "type": "integer" },
+                          "sungby": { "type": "string" },
+                          "sungbycategory": { "type": "string" }
+                        }
+                      }
+                    },
+                    "total": { "type": "integer" }
+                  }
+                },
+                "example": { "page": 1, "pages": 1, "results": [ { "mandal": 4, "sukta": 42, "sungby": "Trasadasyu Paurukutsya", "sungbycategory": "human male" } ], "total": 1 }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/conversations": {
       "get": {
+        "tags": ["Hymns"],
+        "operationId": "getConversations",
         "summary": "Get hymns that are dialogues",
+        "description": "Returns all hymns (suktas) where poets and gods are singing to each other. A god is whoever the hymn (sukta) is addressed to, and can be human, divine, or demon, or an object. A poet is whoever the hymn is being sung by, and can be human, divine, or demon.",
         "parameters": [
           { "$ref": "#/components/parameters/PageParam" },
           { "$ref": "#/components/parameters/LimitParam" }
         ],
         "responses": {
           "200": {
-            "description": "Paginated conversation hymns"
-          }
+            "description": "Paginated conversation hymns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "page": { "type": "integer" },
+                    "pages": { "type": "integer" },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "mandal": { "type": "integer" },
+                          "sukta": { "type": "integer" },
+                          "participants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "participant": { "type": "string" },
+                                "participantcategory": { "type": "string" },
+                                "role": { "type": "string", "enum": ["sungby", "sungfor"] }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "total": { "type": "integer" }
+                  }
+                },
+                "example": { "page": 1, "pages": 1, "results": [ { "mandal": 3, "sukta": 33, "participants": [ { "participant": "Vishwamitra Gathin", "participantcategory": "human male", "role": "sungby" }, { "participant": "Rivers", "participantcategory": "divine female", "role": "sungfor" }, { "participant": "Rivers", "participantcategory": "divine female", "role": "sungby" }, { "participant": "Vishwamitra Gathin", "participantcategory": "human male", "role": "sungfor" } ] } ], "total": 1 }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     },
-
     "/godlist": {
-  "get": {
-    "summary": "List all gods",
-    "responses": {
-      "200": {
-        "description": "Alphabetically sorted list of gods",
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
+      "get": {
+        "tags": ["Lookups"],
+        "operationId": "listGods",
+        "summary": "List all gods",
+        "description": "Returns a list of all gods in the Rig Veda. A god is whoever the hymn (sukta) is addressed to, and can be human, divine, or demon, or an object.",
+        "responses": {
+          "200": {
+            "description": "A list of all gods",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameList" },
+                "example": ["Abhyavarti Chayaman", "Aditi", "Saraswati", "Soma", "Surya", "Tvashta", "Usha", "Yama"]
               }
             }
-          }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
-    }
-  }
-},
-
+    },
     "/poetlist": {
-  "get": {
-    "summary": "List all poets",
-    "responses": {
-      "200": {
-        "description": "Alphabetically sorted list of poets",
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
+      "get": {
+        "tags": ["Lookups"],
+        "operationId": "listPoets",
+        "summary": "List all poets",
+        "description": "Returns a list of all poets in the Rig Veda. A poet is whoever the hymn is being sung by, and can be human, divine, or demon.",
+        "responses": {
+          "200": {
+            "description": "A list of all poets",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameList" },
+                "example": ["Pratikshatra Atreya","Pratiprabh Atreya","Pratirath Atreya","Prayasvan Atri","Prayog Bhargav","Prishadh Kanv"]
               }
             }
-          }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
-    }
-  }
-},
-
+    },
     "/meterlist": {
-  "get": {
-    "summary": "List all meters",
-    "responses": {
-      "200": {
-        "description": "Alphabetically sorted list of meters",
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
+      "get": {
+        "tags": ["Lookups"],
+        "operationId": "listMeters",
+        "summary": "List all meters",
+        "description": "Returns a list of all meters used in the Rig Veda.",
+        "responses": {
+          "200": {
+            "description": "A list of all meters",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameList" },
+                "example": ["Purastajjyoti","Shakchari","Trishtup","Uparishtajjyoti"]
               }
             }
-          }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
-    }
-  }
-},
-
+    },
     "/godcategorieslist": {
-  "get": {
-    "summary": "List all categories for gods",
-    "responses": {
-      "200": {
-        "description": "Alphabetically sorted list of categories",
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
+      "get": {
+        "tags": ["Lookups"],
+        "operationId": "listGodCategories",
+        "summary": "List all god categories",
+        "description": "Returns a list of all the categories of gods in the Rig Veda. A god is whoever the hymn (sukta) is addressed to, and can be human, divine, or demon, or an object.",
+        "responses": {
+          "200": {
+            "description": "A list of all categories of gods",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameList" },
+                "example": ["abstract","animal","demon male"]
               }
             }
-          }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
-    }
-  }
-},
-
+    },
     "/poetcategorieslist": {
-  "get": {
-    "summary": "List all categories for the poets",
-    "responses": {
-      "200": {
-        "description": "Alphabetically sorted list of categories of poets",
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
+      "get": {
+        "tags": ["Lookups"],
+        "operationId": "listPoetCategories",
+        "summary": "List all poet categories",
+        "description": "Returns a list of all the categories of poets in the Rig Veda. A poet is whoever the hymn is being sung by, and can be human, divine, or demon.",
+        "responses": {
+          "200": {
+            "description": "A list of all categories of poets",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameList" },
+                "example": ["divine male","human female","human male"]
               }
             }
-          }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
     }
-  }
-}
   },
-
   "components": {
     "parameters": {
       "MandalParam": {
         "name": "n",
         "in": "path",
         "required": true,
-        "schema": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 10
-        }
+        "description": "The mandal (book) number. Valid values are 1 through 10.",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 10 }
       },
-
       "GodParam": {
         "name": "god",
         "in": "path",
         "required": true,
-        "schema": {
-          "type": "string"
-        }
+        "description": "The name of the god the hymn is addressed to. Valid values come from the /godlist endpoint.",
+        "schema": { "type": "string" }
       },
-
       "PoetParam": {
         "name": "poet",
         "in": "path",
         "required": true,
-        "schema": {
-          "type": "string"
-        }
+        "description": "The name of the poet the hymn is sung by. Valid values come from the /poetlist endpoint.",
+        "schema": { "type": "string" }
       },
-
       "ExpandParam": {
         "name": "expand",
         "in": "query",
         "required": false,
-        "schema": {
-          "type": "boolean",
-          "default": false
-        }
+        "description": "When true, returns the individual mandal and sukta references instead of aggregate counts. Results are paginated when there are more than 27 of them.",
+        "schema": { "type": "boolean", "default": false }
       },
-
       "PageParam": {
         "name": "page",
         "in": "query",
         "required": false,
-        "schema": {
-          "type": "integer",
-          "minimum": 1,
-          "default": 1
-        }
+        "description": "The page number to return. Applies to paginated responses. Defaults to 1.",
+        "schema": { "type": "integer", "minimum": 1, "default": 1 }
       },
-
       "LimitParam": {
         "name": "limit",
         "in": "query",
         "required": false,
-        "schema": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 50,
-          "default": 27
-        }
+        "description": "The number of results per page. Defaults to 27 and the maximum is 50.",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 27 }
       },
-
       "HymnSungforParam": {
         "name": "sungfor",
         "in": "query",
-        "schema": {
-          "type": "string"
-        }
+        "required": false,
+        "description": "Filters hymns by the god they are addressed to. Valid values come from /godlist. Can be combined with sungby, meter and mandal.",
+        "schema": { "type": "string" }
       },
-
       "HymnSungbyParam": {
         "name": "sungby",
         "in": "query",
-        "schema": {
-          "type": "string"
-        }
+        "required": false,
+        "description": "Filters hymns by the poet who composed them. Valid values come from /poetlist.",
+        "schema": { "type": "string" }
       },
-
       "HymnMeterParam": {
         "name": "meter",
         "in": "query",
-        "schema": {
-          "type": "string"
-        }
+        "required": false,
+        "description": "Filters hymns by their poetic meter. Valid values come from /meterlist.",
+        "schema": { "type": "string" }
       },
-
       "HymnMandalParam": {
         "name": "mandal",
         "in": "query",
-        "schema": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 10
-        }
+        "required": false,
+        "description": "Filters hymns by mandal (book) number, 1 through 10.",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 10 }
       }
     },
-
     "responses": {
       "NotFound": {
-        "description": "Resource not found"
+        "description": "Resource not found",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "Not Found", "message": "The requested resource was not found", "code": 404 }
+          }
+        }
       },
-
-      "MeterCounts": {
-        "description": "Counts of poetic meters"
+      "TooManyRequests": {
+        "description": "Rate limit exceeded. The API allows 30 requests per minute and 500 requests per day.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
       },
-
-      "GodCounts": {
-        "description": "Counts of gods"
+      "InternalServerError": {
+        "description": "Internal server error",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
       },
-
-      "PoetCounts": {
-        "description": "Counts of poets"
+      "InvalidMandal": {
+        "description": "Invalid mandal number; only 10 mandals in Rig Veda",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "MissingFilter": {
+        "description": "At least one filter is required",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
       }
     },
-
     "schemas": {
       "Error": {
         "type": "object",
         "properties": {
-          "error": {
-            "type": "string"
-          }
+          "error": { "type": "string" },
+          "message": { "type": "string" },
+          "code": { "type": "integer" }
         }
       },
-
+      "NameList": {
+        "type": "array",
+        "description": "A flat array of names.",
+        "items": { "type": "string" }
+      },
+      "HymnRef": {
+        "type": "object",
+        "description": "A reference to a hymn by its mandal and sukta numbers.",
+        "properties": { "mandal": { "type": "integer" }, "sukta": { "type": "integer" } }
+      },
+      "HymnWithMeter": {
+        "type": "object",
+        "description": "A hymn reference that also includes its meter.",
+        "properties": {
+          "mandal": { "type": "integer" },
+          "meter": { "type": "string" },
+          "sukta": { "type": "integer" }
+        }
+      },
       "SungbyCategory": {
         "type": "string",
-        "enum": [
-          "animal",
-          "demon male",
-          "divine female",
-          "divine male",
-          "human female",
-          "human male"
-        ]
+        "enum": ["animal", "demon male", "divine female", "divine male", "human female", "human male"]
       },
-
       "SungforCategory": {
         "type": "string",
-        "enum": [
-          "abstract",
-          "animal",
-          "demon male",
-          "divine female",
-          "divine human",
-          "divine male",
-          "human couple",
-          "human female",
-          "human male",
-          "human unborn",
-          "object",
-          "plant"
-        ]
+        "enum": ["abstract", "animal", "demon male", "divine female", "divine human", "divine male", "human couple", "human female", "human male", "human unborn", "object", "plant"]
       },
-
-      "SungforSungbyExpanded": {
+      "GodMandalCounts": {
         "type": "object",
         "properties": {
-          "total": {
-            "type": "integer"
-          },
-          "pages": {
-            "type": "integer"
-          },
-          "page": {
-            "type": "integer"
-          },
+          "mandals": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "sungfor": { "type": "string" }
+        }
+      },
+      "GodMeterCounts": {
+        "type": "object",
+        "properties": {
+          "meters": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "sungfor": { "type": "string" }
+        }
+      },
+      "GodPoetCounts": {
+        "type": "object",
+        "properties": {
+          "sungby": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "sungfor": { "type": "string" }
+        }
+      },
+      "PoetMandalCounts": {
+        "type": "object",
+        "properties": {
+          "mandals": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "sungby": { "type": "string" }
+        }
+      },
+      "PoetMeterCounts": {
+        "type": "object",
+        "properties": {
+          "meters": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "sungby": { "type": "string" }
+        }
+      },
+      "PoetGodCounts": {
+        "type": "object",
+        "properties": { "sungfor": { "type": "object", "additionalProperties": { "type": "integer" } } }
+      },
+      "GodCategoryCounts": {
+        "type": "object",
+        "properties": { "sungforcategories": { "type": "object", "additionalProperties": { "type": "integer" } } }
+      },
+      "PoetCategoryCounts": {
+        "type": "object",
+        "properties": { "sungbycategories": { "type": "object", "additionalProperties": { "type": "integer" } } }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "total": { "type": "integer" }
+        }
+      },
+      "ExpandedHymnList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "results": { "type": "array", "items": { "$ref": "#/components/schemas/HymnRef" } },
+          "sungfor": { "type": "string" },
+          "total": { "type": "integer" }
+        }
+      },
+      "ExpandedPoetHymnList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "results": { "type": "array", "items": { "$ref": "#/components/schemas/HymnRef" } },
+          "sungby": { "type": "string" },
+          "total": { "type": "integer" }
+        }
+      },
+      "ExpandedMeterList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "results": { "type": "array", "items": { "$ref": "#/components/schemas/HymnWithMeter" } },
+          "sungfor": { "type": "string" },
+          "total": { "type": "integer" }
+        }
+      },
+      "ExpandedPoetMeterList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "results": { "type": "array", "items": { "$ref": "#/components/schemas/HymnWithMeter" } },
+          "sungby": { "type": "string" },
+          "total": { "type": "integer" }
+        }
+      },
+      "ExpandedPoetGodList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "pages": { "type": "integer" },
           "results": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "poet": {
-                  "type": "string"
-                },
-                "meters": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "integer"
-                  }
-                }
+                "mandal": { "type": "integer" },
+                "meter": { "type": "string" },
+                "sukta": { "type": "integer" },
+                "sungfor": { "type": "string" }
               }
             }
           },
-          "sungfor": {
-            "type": "string"
-          }
+          "total": { "type": "integer" }
+        }
+      },
+      "ExpandedGodCategoryList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mandal": { "type": "integer" },
+                "sukta": { "type": "integer" },
+                "sungforcategory": { "type": "string" }
+              }
+            }
+          },
+          "total": { "type": "integer" }
+        }
+      },
+      "ExpandedPoetCategoryList": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mandal": { "type": "integer" },
+                "sukta": { "type": "integer" },
+                "sungbycategory": { "type": "string" }
+              }
+            }
+          },
+          "total": { "type": "integer" }
+        }
+      },
+      "SungforSungbyExpanded": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "page": { "type": "integer" },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "poet": { "type": "string" },
+                "meters": { "type": "object", "additionalProperties": { "type": "integer" } }
+              }
+            }
+          },
+          "sungfor": { "type": "string" }
         }
       }
     }
